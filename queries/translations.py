@@ -17,9 +17,7 @@ def q1() -> str:
     Cypher must return two columns named `book` and `title`. `book` is the
     Book entity's `id` (e.g., 'book:1'). Result set: 5 rows.
     """
-    # TODO: Match every :Book and return its id (alias `book`) and its
-    #       `title` property.
-    return ""
+    return "MATCH (b:Book) RETURN b.id AS book, b.title AS title"
 
 
 def q2() -> str:
@@ -29,8 +27,7 @@ def q2() -> str:
     Strict greater-than. Cypher must return columns named `book` (id string)
     and `year` (int). On the fixture: 1 row.
     """
-    # TODO: Match every :Book, filter on year > 2010, return id and year.
-    return ""
+    return "MATCH (b:Book) WHERE b.year > 2010 RETURN b.id AS book, b.year AS year"
 
 
 def q3() -> str:
@@ -41,9 +38,10 @@ def q3() -> str:
     (id string) and `author_name` (the Author's `name` property).
     On the fixture: 7 rows.
     """
-    # TODO: Traverse :Book -[:AUTHORED_BY]-> :Author and return the book
-    #       id and the author's name.
-    return ""
+    return (
+        "MATCH (b:Book)-[:AUTHORED_BY]->(a:Author) "
+        "RETURN b.id AS book, a.name AS author_name"
+    )
 
 
 def q4() -> str:
@@ -53,11 +51,11 @@ def q4() -> str:
     for books with no :topic triple. In Cypher, an unmatched OPTIONAL value
     is NULL. Columns: `book` (id string), `topic` (string or NULL).
     On the fixture: 5 rows; one row has `topic` = NULL (book:2).
+
+    Canonical source: the `topic` property on the Book node. This mirrors
+    the SPARQL :topic predicate which binds a literal string value directly.
     """
-    # TODO: Match every :Book, OPTIONAL-match its `topic` property (or its
-    #       :ON_TOPIC edge — pick one canonical source and document it),
-    #       and return id and topic.
-    return ""
+    return "MATCH (b:Book) RETURN b.id AS book, b.topic AS topic"
 
 
 def q5() -> str:
@@ -71,7 +69,9 @@ def q5() -> str:
     On the fixture, book:1 (Hunt + Thomas) and book:5 (Fowler + Martin)
     both have multiple authors, so the expected value is TRUE.
     """
-    # TODO: Return a one-row, one-column boolean. EXISTS { ... } or a
-    #       count-based predicate both work; the autograder checks the
-    #       single boolean value, not the shape of the predicate.
-    return ""
+    return (
+        "RETURN EXISTS { "
+        "MATCH (b:Book)-[:AUTHORED_BY]->(a1:Author), (b)-[:AUTHORED_BY]->(a2:Author) "
+        "WHERE a1 <> a2 "
+        "} AS result"
+    )
